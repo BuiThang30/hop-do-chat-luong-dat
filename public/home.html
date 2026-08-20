@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang = "en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOIL ANALYSIS BOX</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <!--Navbar-->
+  <nav class="navbar">
+    <div class="logo">SOIL ANALYSIS BOX</div>
+    <div class="menu-toggle" id="mobile-menu">&#9776;</div>
+    <ul class="nav-links">
+      <li>
+        <a href="#" class="sample-picker-link" onclick="openMapModal(); return false;">
+          📍 <span id="headerSampleName">Select Sample</span> ▾
+        </a>
+      </li>
+      <li><a href="#" onclick="openAiModal(); return false;">AI Analysis</a></li>
+    </ul>
+  </nav>
+
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="toggle-btn" id="toggleBtn">
+      <img src="image/Polygon 1.svg" alt="arrow" />
+    </div>
+
+    <div class="menu">
+      <a style="border-top: 1px solid #0f4e1f; margin-top: 80px;" href="#N">Nitrogen (N)</a>
+      <a href="#P">Phosphorus (P)</a>
+      <a href="#K">Potassium (K)</a>
+      <a href="#SoilTemperature">Soil Temperature</a>
+      <a href="#SoilMoisture">Soil Moisture</a>
+    </div>
+  </div>
+
+  <!--Parameter-->
+  <div id="parameter" class="parameter">
+
+    <div class="title">Soil Sensors</div>
+
+    <!-- N -->
+    <div class="box">
+      <div class="card">
+        <div class="left">
+          <h3 class="title" id="N">Nitrogen</h3>
+          <h1 id="NValue" class="temp">-- mg/Kg</h1>
+        </div>
+        <div class="center">
+          <canvas id="chartN"></canvas>
+        </div>
+        <div class="warning">
+          <h3>Alert</h3>
+          <p id="statusN" class="status">--</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- P -->
+    <div class="box">
+      <div class="card">
+        <div class="left">
+          <h3 class="title" id="P">Phosphorus</h3>
+          <h1 id="PValue" class="temp">-- mg/Kg</h1>
+        </div>
+        <div class="center">
+          <canvas id="chartP"></canvas>
+        </div>
+        <div class="warning">
+          <h3>Alert</h3>
+          <p id="statusP" class="status">--</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- K -->
+    <div class="box">
+      <div class="card">
+        <div class="left">
+          <h3 class="title" id="K">Potassium</h3>
+          <h1 id="KValue" class="temp">-- mg/Kg</h1>
+        </div>
+        <div class="center">
+          <canvas id="chartK"></canvas>
+        </div>
+        <div class="warning">
+          <h3>Alert</h3>
+          <p id="statusK" class="status">--</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Soil Temperature -->
+    <div class="box">
+      <div class="card">
+        <div class="left">
+          <h3 class="title" id="SoilTemperature">Soil Temperature</h3>
+          <h1 id="soilTempValue" class="temp">-- °C</h1>
+        </div>
+        <div class="center">
+          <canvas id="chartSoilTemp"></canvas>
+        </div>
+        <div class="warning">
+          <h3>Alert</h3>
+          <p id="statusSoilTemp" class="status">--</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Soil Moisture -->
+    <div class="box">
+      <div class="card">
+        <div class="left">
+          <h3 class="title" id="SoilMoisture">Soil Moisture</h3>
+          <h1 id="soilMoistureValue" class="temp">-- %</h1>
+        </div>
+        <div class="center">
+          <canvas id="chartSoilMoisture"></canvas>
+        </div>
+        <div class="warning">
+          <h3>Alert</h3>
+          <p id="statusSoilMoisture" class="status">--</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="view-mode-toggle">
+      <div id="toggleViewBtn" class="line-toggle">
+        <span class="icon">▼</span>
+        <span class="text">Show More</span>
+      </div>
+    </div>
+
+    <!-- AI Recommendation Box -->
+    <div class="box1" id="recommendBox">
+      <div class="card1">
+        <h3 class="title">AI Recommendation</h3>
+        <div id="recommendText" class="ai-result-inline">Loading AI recommendation...</div>
+        <button class="btn-add recommend-refresh-btn" onclick="refreshHomeRecommendation()">🔄 Get New AI Recommendation</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== MODAL: MAP / SAMPLE MANAGEMENT ===== -->
+  <div id="mapModal" class="modal" onclick="closeMapModal(event)">
+    <div class="modal-content picker-modal">
+      <span class="close" onclick="closeMapModal()">&times;</span>
+      <h2>📍 Manage Sample Points</h2>
+
+      <div class="add-section">
+        <h3>Add New Sample Point</h3>
+        <div class="add-form">
+          <label class="field-label">Sample Name</label>
+          <input type="text" id="sampleName" placeholder="e.g. Vegetable Bed A1" />
+
+          <label class="field-label">Coordinates</label>
+          <div class="coord-row">
+            <div class="coord-field">
+              <span class="coord-prefix">Lat</span>
+              <input type="text" id="sampleLat" placeholder="21.0285" readonly />
+            </div>
+            <div class="coord-field">
+              <span class="coord-prefix">Lng</span>
+              <input type="text" id="sampleLng" placeholder="105.8542" readonly />
+            </div>
+          </div>
+
+          <label class="field-label">Note</label>
+          <input type="text" id="sampleNote" placeholder="Additional note (optional)" />
+
+          <p class="map-hint">🖱 Click on the map below to select a location</p>
+          <div id="miniSampleMap"></div>
+
+          <button class="btn-add" onclick="addSample()">➕ Save Sample Point</button>
+          <div class="add-msg" id="sampleFormMsg"></div>
+        </div>
+      </div>
+
+      <div class="list-section">
+        <h3>Select Sample to View</h3>
+        <div class="loc-list" id="sampleList">
+          <p class="loading">Loading...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: AI ANALYSIS ===== -->
+  <div id="aiModal" class="modal" onclick="closeAiModal(event)">
+    <div class="modal-content analysis-modal">
+      <span class="close" onclick="closeAiModal()">&times;</span>
+      <h2>AI Analysis</h2>
+
+      <div class="ai-modal-controls">
+        <select id="aiSampleSelect">
+          <option value="">-- Use current sensor data --</option>
+        </select>
+        <button class="btn-add ai-analyze-btn" onclick="runAnalysis()">Analyze with AI</button>
+      </div>
+
+      <div id="analysisContent">Select a sample point (or leave blank) then click "Analyze with AI" — AI will assess the soil and suggest suitable crops.</div>
+
+      <div class="analysis-history">
+        <h3>Analysis History</h3>
+        <div class="history-list" id="historyList">
+          <p class="loading">Loading...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
